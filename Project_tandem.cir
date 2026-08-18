@@ -1,0 +1,47 @@
+*Define the subcircuit
+.subckt mycircuit in out
+IS in out DC 19.68mA
+D1 out in D1type
+D2 out in D2type
+R1 out in 1000k
+.ends
+
+.subckt mycircuit2 in out
+IS in out DC 24.5mA
+D1 out in D3type
+D2 out in D4type
+R1 out in 1000k
+.ends
+
+*Set up cascaded circuit
+X1 1 2 mycircuit2
+X2 2 3 mycircuit
+
+R2 3 4 2
+
+V1 4 1 DC 0V
+* Set simulation parameters
+.MODEL D1type D(IS=5.22e-12 N=2)
+.MODEL D2type D(IS=7.09e-25 N=1)
+.MODEL D3type D(IS=2e-9 N=2)
+.MODEL D4type D(IS=1e-15 N=1)
+
+*Run DC simulation
+.dc V1 0 2.5 0.01
+.control
+run
+plot -(i(V1)) (i(V1))*(v(1)-v(4))
+let power = (i(V1)) * (v(1) - v(4))
+print v(1) v(4) i(V1) power
+.endc
+.end
+
+
+
+
+
+
+
+
+
+
